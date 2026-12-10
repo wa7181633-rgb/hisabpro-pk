@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HisabPro PK — Daily Money, Udhaar & Business Toolkit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="logo-badge">₨</div>
+      <div>
+        <h1>HisabPro PK</h1>
+        <p class="tagline" id="tagline-text">Daily Hisaab, Udhaar, Profit &amp; Bills — Sirf Rs. 10</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="lang-toggle" class="btn-ghost" title="Switch Language">اردو / EN</button>
+      <button id="pro-status-btn" class="btn-pro" onclick="openPayModal()">🔓 Unlock Pro (Rs. 10)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary Strip -->
+    <section class="summary-strip no-print">
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="todayBalance">Net Balance</span>
+        <strong class="stat-value" id="stat-balance">Rs. 0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="totalUdhaar">Total Udhaar</span>
+        <strong class="stat-value text-amber" id="stat-udhaar">Rs. 0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" data-i18n="planStatus">Plan</span>
+        <strong class="stat-value text-green" id="stat-plan">Free</strong>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab active" data-tab="expense" onclick="switchTab('expense')">💸 <span data-i18n="tabExpense">Expenses</span></button>
+      <button class="tab" data-tab="profit" onclick="switchTab('profit')">📈 <span data-i18n="tabProfit">Profit</span></button>
+      <button class="tab" data-tab="udhaar" onclick="switchTab('udhaar')">📒 <span data-i18n="tabUdhaar">Udhaar</span></button>
+      <button class="tab" data-tab="invoice" onclick="switchTab('invoice')">🧾 <span data-i18n="tabInvoice">Invoice</span> <span class="badge-pro" id="inv-lock-badge">PRO</span></button>
+      <button class="tab" data-tab="calc" onclick="switchTab('calc')">🧮 <span data-i18n="tabCalc">Smart Calc</span></button>
+    </nav>
+
+    <!-- TAB 1: DAILY EXPENSE TRACKER -->
+    <section id="tab-expense" class="panel active no-print">
+      <div class="card">
+        <h2 data-i18n="expenseTitle">Daily Income &amp; Expense Tracker</h2>
+        <form id="expense-form" class="form-grid">
+          <input type="text" id="exp-desc" placeholder="Item / Description (e.g. Chai, Petrol, Sale)" required />
+          <input type="number" id="exp-amount" placeholder="Amount (PKR)" min="1" step="any" required />
+          <select id="exp-type">
+            <option value="expense">Expense (-)</option>
+            <option value="income">Income (+)</option>
+          </select>
+          <button type="submit" class="btn-primary" data-i18n="addEntry">+ Add Entry</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 data-i18n="recentEntries">Recent Entries</h3>
+          <button class="btn-text-danger" onclick="clearExpenses()" data-i18n="clearAll">Clear All</button>
+        </div>
+        <div id="expense-list" class="list-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROFIT & LOSS CALCULATOR -->
+    <section id="tab-profit" class="panel no-print">
+      <div class="card">
+        <h2 data-i18n="profitTitle">Shop Profit &amp; Margin Calculator</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="buyPrice">Purchase Price (PKR)</label>
+            <input type="number" id="p-cost" placeholder="e.g. 800" min="0" step="any" oninput="calcProfit()" />
+          </div>
+          <div class="field">
+            <label data-i18n="sellPrice">Selling Price (PKR)</label>
+            <input type="number" id="p-sell" placeholder="e.g. 1150" min="0" step="any" oninput="calcProfit()" />
+          </div>
+          <div class="field">
+            <label data-i18n="qty">Quantity</label>
+            <input type="number" id="p-qty" value="1" min="1" step="1" oninput="calcProfit()" />
+          </div>
+          <div class="field">
+            <label data-i18n="extraCost">Extra Cost (Delivery/Pack)</label>
+            <input type="number" id="p-extra" value="0" min="0" step="any" oninput="calcProfit()" />
+          </div>
+        </div>
+
+        <div class="result-grid" id="profit-results">
+          <div class="result-item">
+            <span>Total Profit / Loss</span>
+            <strong id="res-profit">Rs. 0</strong>
+          </div>
+          <div class="result-item">
+            <span>Profit Margin</span>
+            <strong id="res-margin">0%</strong>
+          </div>
+          <div class="result-item">
+            <span>Markup / ROI</span>
+            <strong id="res-roi">0%</strong>
+          </div>
+          <div class="result-item">
+            <span>Total Revenue</span>
+            <strong id="res-rev">Rs. 0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UDHAAR MANAGER -->
+    <section id="tab-udhaar" class="panel no-print">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="udhaarTitle">Udhaar (Credit) Khata</h2>
+          <span class="hint-pill" id="udhaar-limit-note">Free: up to 3 customers</span>
+        </div>
+        <form id="udhaar-form" class="form-grid">
+          <input type="text" id="u-name" placeholder="Customer Name (e.g. Bilal Bhai)" required />
+          <input type="tel" id="u-phone" placeholder="WhatsApp (03001234567)" />
+          <input type="number" id="u-amount" placeholder="Amount (PKR)" min="1" step="any" required />
+          <button type="submit" class="btn-primary">+ Add Udhaar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="udhaarList">Active Udhaar Accounts</h3>
+        <div id="udhaar-list" class="list-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INVOICE / BILL GENERATOR (PRO) -->
+    <section id="tab-invoice" class="panel">
+      <div id="invoice-paywall" class="paywall-banner no-print">
+        <h3>🔒 Pro Feature — Printable Invoice &amp; PDF Bill Maker</h3>
+        <p>Unlock unlimited PDF/Printable invoices, unlimited Udhaar customers, WhatsApp reminders &amp; data backup for a one-time payment of <strong>Rs. 10</strong>.</p>
+        <button class="btn-pro" onclick="openPayModal()">Unlock Now for Rs. 10</button>
+      </div>
+
+      <div id="invoice-workspace" class="locked-blur">
+        <div class="card no-print">
+          <h2>Invoice / Receipt Generator</h2>
+          <div class="form-grid">
+            <input type="text" id="inv-shop" placeholder="Your Shop / Business Name" value="My Shop PK" oninput="renderInvoice()" />
+            <input type="text" id="inv-customer" placeholder="Customer Name" oninput="renderInvoice()" />
+            <input type="text" id="inv-item-name" placeholder="Item Name" />
+            <div class="inline-pair">
+              <input type="number" id="inv-item-qty" placeholder="Qty" value="1" min="1" />
+              <input type="number" id="inv-item-price" placeholder="Price" min="0" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="addInvoiceItem()">+ Add Item</button>
+            <button class="btn-secondary" onclick="printInvoice()">🖨️ Print / Save PDF</button>
+            <button class="btn-text-danger" onclick="clearInvoice()">Reset Bill</button>
+          </div>
+        </div>
+
+        <div class="card invoice-preview" id="invoice-print-area">
+          <div class="inv-head">
+            <div>
+              <h2 id="prev-shop">My Shop PK</h2>
+              <p class="muted">Official Receipt / Bill</p>
+            </div>
+            <div class="inv-meta">
+              <div id="prev-date"></div>
+              <div id="prev-customer">Customer: Walk-in</div>
+            </div>
+          </div>
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="prev-items"></tbody>
+          </table>
+          <div class="inv-total">
+            <span>Grand Total</span>
+            <strong id="prev-total">Rs. 0</strong>
+          </div>
+          <p class="inv-footer">Generated with HisabPro PK</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SMART CALCULATOR -->
+    <section id="tab-calc" class="panel no-print">
+      <div class="card">
+        <h2>Discount, GST &amp; Installment Calculator</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Base Amount (PKR)</label>
+            <input type="number" id="c-amount" placeholder="e.g. 5000" min="0" step="any" oninput="calcSmart()" />
+          </div>
+          <div class="field">
+            <label>Discount (%)</label>
+            <input type="number" id="c-disc" value="0" min="0" max="100" step="any" oninput="calcSmart()" />
+          </div>
+          <div class="field">
+            <label>GST / Tax (%)</label>
+            <input type="number" id="c-gst" value="0" min="0" max="100" step="any" oninput="calcSmart()" />
+          </div>
+          <div class="field">
+            <label>Installment Months</label>
+            <input type="number" id="c-months" value="1" min="1" step="1" oninput="calcSmart()" />
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="result-item">
+            <span>Discount Saved</span>
+            <strong id="c-res-disc">Rs. 0</strong>
+          </div>
+          <div class="result-item">
+            <span>Tax / GST Added</span>
+            <strong id="c-res-gst">Rs. 0</strong>
+          </div>
+          <div class="result-item">
+            <span>Final Payable</span>
+            <strong id="c-res-final">Rs. 0</strong>
+          </div>
+          <div class="result-item">
+            <span>Monthly Installment</span>
+            <strong id="c-res-emi">Rs. 0 / mo</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore (Pro) -->
+      <div class="card">
+        <div class="card-header">
+          <h3>💾 Backup &amp; Restore Data <span class="badge-pro">PRO</span></h3>
+        </div>
+        <p class="muted">Apna sara hisaab &amp; udhaar JSON file mein save karein taake browser clear hone par data mehfooz rahe.</p>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="exportBackup()">⬇️ Export Backup</button>
+          <label class="btn-ghost file-btn">
+            ⬆️ Import Backup
+            <input type="file" id="import-file" accept=".json" onchange="importBackup(event)" hidden />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <p>HisabPro PK — Co-built by Gemini, ChatGPT &amp; DeepSeek • Data stays 100% private on your device.</p>
+  </footer>
+
+  <!-- 10 PKR PAYMENT & UNLOCK MODAL (DeepSeek Flow) -->
+  <div id="pay-modal" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔓 Unlock HisabPro PK — Rs. 10</h2>
+        <button class="close-btn" onclick="closePayModal()">✕</button>
+      </div>
+      <p class="muted">One-time payment. Unlock PDF Invoices, Unlimited Udhaar + WhatsApp Reminders &amp; Data Backup.</p>
+
+      <div class="pay-steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Send Rs. 10 via JazzCash / Easypaisa / SadaPay</strong>
+            <div class="pay-box">
+              <div>
+                <div id="seller-method" class="muted">JazzCash / Easypaisa</div>
+                <strong id="seller-number">03XX-XXXXXXX</strong>
+                <div id="seller-title" class="muted">Account Title: Farmoz</div>
+              </div>
+              <button class="btn-secondary" onclick="copySellerNumber()">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Send Screenshot / TxID on WhatsApp</strong>
+            <p class="muted">Payment bhej kar neeche button dabayein — aap ko foran Unlock Code mil jayega.</p>
+            <a id="wa-proof-link" class="btn-whatsapp" href="#" target="_blank" rel="noopener">💬 Send 10 PKR Proof on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Enter Unlock Code</strong>
+            <div class="unlock-row">
+              <input type="text" id="unlock-code-input" placeholder="e.g. PK10-HISAB-2026" />
+              <button class="btn-primary" onclick="verifyUnlockCode()">Unlock</button>
+            </div>
+            <div id="unlock-msg" class="unlock-msg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
