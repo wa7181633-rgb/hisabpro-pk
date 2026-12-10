@@ -8,7 +8,7 @@ const SELLER_CONFIG = {
   accountTitle: "Farmoz",
   whatsappIntl: "923433036561",
   pricePKR: 10,
-  // Valid unlock codes you can send buyers on WhatsApp after confirming their Rs. 10 payment
+  appUrl: "https://wa7181633-rgb.github.io/hisabpro-pk/",
   validCodes: [
     "PK10-HISAB-2026",
     "PK10-PRO-1001",
@@ -75,9 +75,18 @@ const I18N = {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        expenses: parsed.expenses || [],
+        udhaar: parsed.udhaar || [],
+        isPro: !!parsed.isPro,
+        shareCount: parsed.shareCount || 0,
+        trialInvoiceUnlocked: !!parsed.trialInvoiceUnlocked
+      };
+    }
   } catch (e) {}
-  return { expenses: [], udhaar: [], isPro: false };
+  return { expenses: [], udhaar: [], isPro: false, shareCount: 0, trialInvoiceUnlocked: false };
 }
 
 function saveState() {
@@ -111,22 +120,49 @@ function updateStats() {
   const invWork = document.getElementById("invoice-workspace");
   const invBadge = document.getElementById("inv-lock-badge");
   const limitNote = document.getElementById("udhaar-limit-note");
+  const shareProg = document.getElementById("share-progress");
+
+  if (shareProg) shareProg.textContent = Math.min(3, state.shareCount || 0);
+
+  const canUseInvoice = state.isPro || state.trialInvoiceUnlocked;
 
   if (state.isPro) {
     proBtn.textContent = "⭐ PRO Active";
     proBtn.classList.remove("btn-pro");
     proBtn.classList.add("btn-secondary");
-    paywall.style.display = "none";
-    invWork.classList.remove("locked-blur");
-    invBadge.style.display = "none";
     limitNote.textContent = "PRO: Unlimited customers";
   } else {
     proBtn.textContent = `🔓 Unlock Pro (Rs. ${SELLER_CONFIG.pricePKR})`;
+    limitNote.textContent = `Free: ${state.udhaar.length}/3 customers`;
+  }
+
+  if (canUseInvoice) {
+    paywall.style.display = "none";
+    invWork.classList.remove("locked-blur");
+    invBadge.style.display = "none";
+  } else {
     paywall.style.display = "block";
     invWork.classList.add("locked-blur");
     invBadge.style.display = "inline";
-    limitNote.textContent = `Free: ${state.udhaar.length}/3 customers`;
   }
+}
+
+/* ---------- VIRAL WHATSAPP SHARE LOOP ---------- */
+function shareAppOnWhatsApp() {
+  const text = encodeURIComponent(
+    `Pakistan walon! Apna daily hisaab, udhaar khata, profit aur printable bills mobile par rakhein — HisabPro PK (Free try + Rs. 10 Pro): ${SELLER_CONFIG.appUrl}`
+  );
+  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
+}
+
+function viralShareForTrial() {
+  shareAppOnWhatsApp();
+  state.shareCount = (state.shareCount || 0) + 1;
+  if (state.shareCount >= 3) {
+    state.trialInvoiceUnlocked = true;
+    alert("Shukriya! Aapka 1-time Free Invoice Trial unlock ho gaya hai. Unlimited Udhaar & Backup ke liye Rs. 10 Pro unlock karein.");
+  }
+  saveState();
 }
 
 /* ---------- 1. EXPENSE TRACKER ---------- */
@@ -267,9 +303,9 @@ function markPaid(id) {
   renderUdhaar();
 }
 
-/* ---------- 4. INVOICE GENERATOR (PRO) ---------- */
+/* ---------- 4. INVOICE GENERATOR (PRO OR TRIAL) ---------- */
 function addInvoiceItem() {
-  if (!state.isPro) return openPayModal();
+  if (!state.isPro && !state.trialInvoiceUnlocked) return openPayModal();
   const name = document.getElementById("inv-item-name").value.trim();
   const qty = parseFloat(document.getElementById("inv-item-qty").value) || 1;
   const price = parseFloat(document.getElementById("inv-item-price").value) || 0;
@@ -310,7 +346,7 @@ function clearInvoice() {
 }
 
 function printInvoice() {
-  if (!state.isPro) return openPayModal();
+  if (!state.isPro && !state.trialInvoiceUnlocked) return openPayModal();
   window.print();
 }
 
@@ -354,7 +390,7 @@ function importBackup(event) {
     try {
       const data = JSON.parse(reader.result);
       if (Array.isArray(data.expenses) && Array.isArray(data.udhaar)) {
-        state = { ...data, isPro: state.isPro || !!data.isPro };
+        state = { ...state, ...data, isPro: state.isPro || !!data.isPro };
         saveState();
         renderExpenses();
         renderUdhaar();

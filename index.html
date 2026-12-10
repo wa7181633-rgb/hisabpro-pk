@@ -3,7 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HisabPro PK — Daily Money, Udhaar & Business Toolkit</title>
+  <title>HisabPro PK — Free Daily Expense, Udhaar Khata, Profit &amp; Invoice Maker Pakistan</title>
+  <meta name="description" content="HisabPro PK is Pakistan's 5-in-1 mobile business & daily money toolkit: Expense Tracker, Shop Profit Calculator, Udhaar Khata with WhatsApp Reminders, Printable PDF Invoice Maker, and GST/Discount Calculator. Lifetime Pro unlock for Rs. 10." />
+  <meta name="keywords" content="HisabPro PK, invoice maker Pakistan, udhaar khata online, dukan profit calculator, daily expense tracker Pakistan, free bill generator PKR, khata book web app" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://wa7181633-rgb.github.io/hisabpro-pk/" />
+
+  <!-- Open Graph / WhatsApp / Facebook Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wa7181633-rgb.github.io/hisabpro-pk/" />
+  <meta property="og:title" content="HisabPro PK — Daily Hisaab, Udhaar, Profit &amp; Bills (Sirf Rs. 10)" />
+  <meta property="og:description" content="5 powerful Pakistani money & shop tools in 1 fast mobile web app. No app install needed. Try free & unlock Pro for Rs. 10." />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HisabPro PK — Built by Gemini, ChatGPT &amp; DeepSeek for Rs. 10" />
+  <meta name="twitter:description" content="Daily Expense Tracker, Shop Profit Calculator, Udhaar Khata &amp; Printable PDF Invoice Maker for Pakistan." />
+
+  <!-- Structured Data for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "HisabPro PK",
+    "url": "https://wa7181633-rgb.github.io/hisabpro-pk/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web, Android, iOS",
+    "offers": {
+      "@type": "Offer",
+      "price": "10",
+      "priceCurrency": "PKR"
+    },
+    "description": "5-in-1 daily expense tracker, profit margin calculator, udhaar khata manager, printable invoice generator, and discount/GST calculator for Pakistan."
+  }
+  </script>
+
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -17,6 +51,7 @@
     </div>
     <div class="header-actions">
       <button id="lang-toggle" class="btn-ghost" title="Switch Language">اردو / EN</button>
+      <button class="btn-secondary" onclick="shareAppOnWhatsApp()" title="Share with friends">📤 Share</button>
       <button id="pro-status-btn" class="btn-pro" onclick="openPayModal()">🔓 Unlock Pro (Rs. 10)</button>
     </div>
   </header>
@@ -140,8 +175,11 @@
     <section id="tab-invoice" class="panel">
       <div id="invoice-paywall" class="paywall-banner no-print">
         <h3>🔒 Pro Feature — Printable Invoice &amp; PDF Bill Maker</h3>
-        <p>Unlock unlimited PDF/Printable invoices, unlimited Udhaar customers, WhatsApp reminders &amp; data backup for a one-time payment of <strong>Rs. 10</strong>.</p>
-        <button class="btn-pro" onclick="openPayModal()">Unlock Now for Rs. 10</button>
+        <p>Unlock unlimited PDF/Printable invoices, unlimited Udhaar customers, WhatsApp reminders &amp; data backup for a one-time payment of <strong>Rs. 10</strong> — ya WhatsApp par 3 doston ko share kar ke 1 free trial invoice unlock karein.</p>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn-pro" onclick="openPayModal()">Unlock Lifetime Pro (Rs. 10)</button>
+          <button class="btn-secondary" id="viral-share-btn" onclick="viralShareForTrial()">💬 Share on WhatsApp (<span id="share-progress">0</span>/3)</button>
+        </div>
       </div>
 
       <div id="invoice-workspace" class="locked-blur">
@@ -189,7 +227,7 @@
             <span>Grand Total</span>
             <strong id="prev-total">Rs. 0</strong>
           </div>
-          <p class="inv-footer">Generated with HisabPro PK</p>
+          <p class="inv-footer">Generated with HisabPro PK — https://wa7181633-rgb.github.io/hisabpro-pk/</p>
         </div>
       </div>
     </section>
@@ -270,11 +308,11 @@
         <div class="step">
           <span class="step-num">1</span>
           <div>
-            <strong>Send Rs. 10 via JazzCash / Easypaisa / SadaPay</strong>
+            <strong>Send Rs. 10 via SadaPay</strong>
             <div class="pay-box">
               <div>
-                <div id="seller-method" class="muted">JazzCash / Easypaisa</div>
-                <strong id="seller-number">03XX-XXXXXXX</strong>
+                <div id="seller-method" class="muted">SadaPay</div>
+                <strong id="seller-number">0343-3036561</strong>
                 <div id="seller-title" class="muted">Account Title: Farmoz</div>
               </div>
               <button class="btn-secondary" onclick="copySellerNumber()">📋 Copy</button>

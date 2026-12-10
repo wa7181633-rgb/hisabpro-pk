@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wa7181633-rgb.github.io/hisabpro-pk/sitemap.xml
