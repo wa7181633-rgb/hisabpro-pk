@@ -1,16 +1,12 @@
 /**
  * HisabPro PK — Seller & App Configuration
  * Co-built by Gemini, ChatGPT & DeepSeek
- *
- * SELLER SETUP (2 minutes):
- * Replace the JazzCash/Easypaisa number, Account Title, and WhatsApp number below
- * with your own details so Rs. 10 payments go directly into your account.
  */
 const SELLER_CONFIG = {
-  paymentMethod: "JazzCash / Easypaisa / SadaPay",
-  accountNumber: "03XX-XXXXXXX",        // <-- Replace with your JazzCash/Easypaisa number
-  accountTitle: "Farmoz",               // <-- Replace with your Account Title
-  whatsappIntl: "923XXXXXXXXX",         // <-- Replace with your WhatsApp (92 + 10 digits, no +)
+  paymentMethod: "SadaPay",
+  accountNumber: "0343-3036561",
+  accountTitle: "Farmoz",
+  whatsappIntl: "923433036561",
   pricePKR: 10,
   // Valid unlock codes you can send buyers on WhatsApp after confirming their Rs. 10 payment
   validCodes: [
@@ -378,7 +374,7 @@ function openPayModal() {
   document.getElementById("seller-title").textContent = "Account Title: " + SELLER_CONFIG.accountTitle;
 
   const waText = encodeURIComponent(
-    `Assalam-o-Alaikum! Maine HisabPro PK Pro ke liye Rs. ${SELLER_CONFIG.pricePKR} bhej diye hain. Mera TxID: `
+    `Assalam-o-Alaikum! Maine HisabPro PK Pro ke liye Rs. ${SELLER_CONFIG.pricePKR} SadaPay par bhej diye hain. Mera TxID: `
   );
   document.getElementById("wa-proof-link").href = `https://wa.me/${SELLER_CONFIG.whatsappIntl}?text=${waText}`;
   document.getElementById("unlock-msg").textContent = "";
@@ -391,7 +387,7 @@ function closePayModal() {
 
 function copySellerNumber() {
   navigator.clipboard.writeText(SELLER_CONFIG.accountNumber).then(() => {
-    alert("Number copied: " + SELLER_CONFIG.accountNumber);
+    alert("SadaPay Number copied: " + SELLER_CONFIG.accountNumber);
   });
 }
 
@@ -406,7 +402,7 @@ function verifyUnlockCode() {
     setTimeout(closePayModal, 1100);
   } else {
     msg.style.color = "var(--red)";
-    msg.textContent = "Invalid code. Payment bhej kar WhatsApp par valid unlock code lein.";
+    msg.textContent = "Invalid code. SadaPay par Rs. 10 bhej kar WhatsApp par valid unlock code lein.";
   }
 }
 
